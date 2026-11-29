@@ -75,8 +75,8 @@
         margin: 0 !important;
         padding: 0 !important;
         background: #ffffff !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
       .no-print {
         display: none !important;
@@ -89,14 +89,22 @@
         gap: 0 !important;
       }
       .card {
+        width: 100% !important;
+        height: 100% !important;
+        max-width: 85mm !important;
+        max-height: 55mm !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
         border-radius: 0 !important;
         box-shadow: none !important;
-        page-break-after: always;
-        break-after: page;
+        page-break-after: always !important;
+        page-break-inside: avoid !important;
+        break-after: page !important;
+        break-inside: avoid !important;
       }
       .card:last-of-type {
-        page-break-after: auto;
-        break-after: auto;
+        page-break-after: auto !important;
+        break-after: auto !important;
       }
     }
   </style>
