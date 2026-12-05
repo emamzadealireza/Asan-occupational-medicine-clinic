@@ -18,10 +18,10 @@
   <!-- Favicon - relative path so it works on any domain / sub-path -->
   <link rel="icon" type="image/jpeg" href="logo.jpg" />
 
-  <!-- Preload critical assets for faster first paint -->
+  <!-- Preload critical assets for faster first paint.
+       Note: only the JS bundle is preloaded; the font and logo load lazily
+       (font-display: swap) so a slow/throttled connection renders text first. -->
   <link rel="preload" href="vendor/vendor.bundle.js" as="script" />
-  <link rel="preload" href="fonts/Vazirmatn-Variable.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="logo.jpg" as="image" />
 
   <style>
     /* ============================================================
