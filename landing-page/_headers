@@ -1,0 +1,9 @@
+# Long-lived caching for rarely-changing assets
+/fonts/*
+  Cache-Control: public, max-age=2592000
+
+/vendor/*
+  Cache-Control: public, max-age=2592000
+
+/logo.jpg
+  Cache-Control: public, max-age=86400
