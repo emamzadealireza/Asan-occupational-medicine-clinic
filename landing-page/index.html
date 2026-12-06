@@ -420,10 +420,27 @@
       box-shadow: 0 14px 40px -22px rgba(25, 68, 112, 0.45);
       transition: transform 0.3s ease, box-shadow 0.3s ease, outline-color 0.3s ease;
     }
+    .founder-card__wrap { height: 100%; }
     .founder-card:hover {
       transform: translateY(-4px);
       box-shadow: 0 22px 48px -22px rgba(25, 68, 112, 0.55);
       outline-color: rgba(34, 197, 94, 0.45);
+    }
+
+    .founder-card__photo-wrap {
+      display: flex; justify-content: center;
+      margin-bottom: 1.1rem;
+    }
+    .founder-card__photo {
+      display: block; width: auto; max-width: 100%; height: auto; max-height: 270px;
+      border-radius: 1rem;
+      box-shadow: 0 12px 28px -16px rgba(25, 68, 112, 0.5);
+      outline: 1px solid rgba(25, 68, 112, 0.08);
+    }
+
+    .founder-card__body {
+      display: flex; flex-direction: column; flex: 1;
+      padding: 0;
     }
 
     .founder-card__head {
@@ -634,6 +651,7 @@
         {
           name: 'دکتر علیرضا امامزاده',
           initial: 'ع',
+          photo: 'founder-emamzade.jpg',
           role: 'متخصص طب کار، بنیان‌گذار',
           site: 'https://dremamzade.ir/',
           bullets: [
@@ -649,6 +667,7 @@
         {
           name: 'دکتر محمدرضا گنج دانش',
           initial: 'م',
+          photo: 'founder-ganjdanesh.jpg',
           role: 'متخصص طب کار، بنیان‌گذار',
           site: 'https://drganjedanesh.ir/',
           bullets: [
@@ -712,30 +731,40 @@
         </a>
       `;
 
-      const FounderCard = ({ name, initial, role, site, bullets, delay }) => html`
+      const FounderCard = ({ name, initial, photo, role, site, bullets, delay }) => html`
         <${Reveal} delay=${delay} className="founder-card__wrap">
           <article class="founder-card">
-            <div class="founder-card__head">
-              <span class="founder-card__avatar" aria-hidden="true">${initial}</span>
-              <div>
-                <h3 class="founder-card__name">${name}</h3>
-                <p class="founder-card__role">${role}</p>
+            ${photo
+              ? html`
+                  <div class="founder-card__photo-wrap">
+                    <img class="founder-card__photo" src=${photo} alt=${name} loading="lazy" decoding="async" />
+                  </div>
+                `
+              : null}
+
+            <div class="founder-card__body">
+              <div class="founder-card__head">
+                ${photo ? null : html`<span class="founder-card__avatar" aria-hidden="true">${initial}</span>`}
+                <div>
+                  <h3 class="founder-card__name">${name}</h3>
+                  <p class="founder-card__role">${role}</p>
+                </div>
               </div>
+
+              <ul class="founder-card__list">
+                ${bullets.map((b) => html`
+                  <li class="founder-card__item">
+                    <span class="founder-card__check"><${Check} size=${16} strokeWidth=${2.6} /></span>
+                    <span>${b}</span>
+                  </li>
+                `)}
+              </ul>
+
+              <a class="founder-card__site" href=${site} target="_blank" rel="noopener noreferrer">
+                <${ExternalLink} size=${16} strokeWidth=${2.2} />
+                <span>معرفی بیشتر در وب‌سایت</span>
+              </a>
             </div>
-
-            <ul class="founder-card__list">
-              ${bullets.map((b) => html`
-                <li class="founder-card__item">
-                  <span class="founder-card__check"><${Check} size=${16} strokeWidth=${2.6} /></span>
-                  <span>${b}</span>
-                </li>
-              `)}
-            </ul>
-
-            <a class="founder-card__site" href=${site} target="_blank" rel="noopener noreferrer">
-              <${ExternalLink} size=${16} strokeWidth=${2.2} />
-              <span>معرفی بیشتر در وب‌سایت</span>
-            </a>
           </article>
         <//>
       `;
@@ -885,6 +914,7 @@
                       key=${f.name}
                       name=${f.name}
                       initial=${f.initial}
+                      photo=${f.photo}
                       role=${f.role}
                       site=${f.site}
                       bullets=${f.bullets}
