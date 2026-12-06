@@ -92,10 +92,17 @@
     /* ------------------------------------------------- quick nav bar */
     .quicknav {
       position: sticky; top: 0; z-index: 60;
-      background: rgba(18, 48, 77, 0.94);
+      /* matches the hero's top gradient color so the first view has no visible seam */
+      background-color: #3ba7cf;
+      border-bottom: 1px solid transparent;
+      transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+    .quicknav.is-scrolled {
+      background-color: rgba(18, 48, 77, 0.95);
       -webkit-backdrop-filter: blur(10px);
       backdrop-filter: blur(10px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom-color: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 6px 24px -10px rgba(18, 48, 77, 0.55);
     }
     .quicknav__inner {
       display: flex; align-items: center; justify-content: space-between;
@@ -536,13 +543,13 @@
     "founder": [
       {
         "@type": "Person",
-        "name": "علیرضا امامزاده",
+        "name": "دکتر علیرضا امامزاده",
         "url": "https://dremamzade.ir/",
         "jobTitle": "متخصص طب کار، بنیان‌گذار"
       },
       {
         "@type": "Person",
-        "name": "محمدرضا گنج دانش",
+        "name": "دکتر محمدرضا گنج دانش",
         "url": "https://drganjedanesh.ir/",
         "jobTitle": "متخصص طب کار، بنیان‌گذار"
       }
@@ -625,7 +632,7 @@
 
       const FOUNDERS = [
         {
-          name: 'علیرضا امامزاده',
+          name: 'دکتر علیرضا امامزاده',
           initial: 'ع',
           role: 'متخصص طب کار، بنیان‌گذار',
           site: 'https://dremamzade.ir/',
@@ -640,7 +647,7 @@
           ],
         },
         {
-          name: 'محمدرضا گنج دانش',
+          name: 'دکتر محمدرضا گنج دانش',
           initial: 'م',
           role: 'متخصص طب کار، بنیان‌گذار',
           site: 'https://drganjedanesh.ir/',
@@ -735,11 +742,19 @@
 
       /* -------------------------------------------------------- app */
       function App() {
+        const [scrolled, setScrolled] = useState(false);
+        useEffect(() => {
+          const onScroll = () => setScrolled(window.scrollY > 24);
+          onScroll();
+          window.addEventListener('scroll', onScroll, { passive: true });
+          return () => window.removeEventListener('scroll', onScroll);
+        }, []);
+
         return html`
           <div class="page">
 
             <!-- ══════════════════ QUICK NAV ══════════════════ -->
-            <nav class="quicknav" aria-label="دسترسی سریع">
+            <nav class=${'quicknav' + (scrolled ? ' is-scrolled' : '')} aria-label="دسترسی سریع">
               <div class="quicknav__inner">
                 <a class="quicknav__brand" href="#home">طب کار آسان</a>
                 <div class="quicknav__links">
