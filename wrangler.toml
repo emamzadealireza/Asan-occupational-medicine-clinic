@@ -1,0 +1,6 @@
+name = "asan-clinic-website"
+compatibility_date = "2025-06-01"
+
+# Serve only the landing-page folder as the website
+[assets]
+directory = "./landing-page"
