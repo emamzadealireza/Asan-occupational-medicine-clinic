@@ -89,6 +89,41 @@
     }
     .reveal.is-visible { opacity: 1; transform: none; }
 
+    /* ------------------------------------------------- quick nav bar */
+    .quicknav {
+      position: sticky; top: 0; z-index: 60;
+      background: rgba(18, 48, 77, 0.94);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .quicknav__inner {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 1rem; max-width: 64rem; margin-inline: auto;
+      height: 3.25rem; padding-inline: 1rem;
+    }
+    .quicknav__brand {
+      font-size: 0.95rem; font-weight: 900; color: #fff; white-space: nowrap;
+    }
+    .quicknav__links {
+      display: flex; align-items: center; gap: 0.15rem;
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .quicknav__links::-webkit-scrollbar { display: none; }
+    .quicknav__link {
+      padding: 0.42rem 0.8rem; border-radius: 999px;
+      font-size: 0.82rem; font-weight: 600; white-space: nowrap;
+      color: rgba(255, 255, 255, 0.8);
+      transition: background-color 0.2s, color 0.2s;
+    }
+    .quicknav__link:hover, .quicknav__link:focus-visible {
+      background: rgba(255, 255, 255, 0.12); color: #fff;
+    }
+    @media (max-width: 479px) { .quicknav__brand { display: none; } }
+
+    /* anchor offset so sticky nav doesn't cover section titles */
+    [id] { scroll-margin-top: 4.2rem; }
+
     /* ---------------------------------------------------------- hero */
     .hero {
       position: relative;
@@ -154,13 +189,38 @@
     @media (min-width: 768px)  { .hero__title { font-size: 4.5rem; } }
     @media (min-width: 1024px) { .hero__title { font-size: 6rem; } }
 
-    .hero__eyebrow {
-      margin-top: 1.25rem;
-      font-size: 11px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.35em; color: rgba(165, 243, 252, 0.7);
+    .hero__cta {
+      position: relative;
+      display: inline-flex; align-items: center; gap: 0.55rem;
+      margin-top: 1.6rem; padding: 0.85rem 1.7rem;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #22c55e, #059669);
+      color: #fff; font-weight: 800; font-size: 1.02rem;
+      box-shadow: 0 12px 28px -10px rgba(34, 197, 94, 0.7),
+                  inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
       animation: fade-up 0.8s ease-out both; animation-delay: 0.3s;
     }
-    @media (min-width: 768px) { .hero__eyebrow { font-size: 0.75rem; } }
+    .hero__cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 34px -10px rgba(34, 197, 94, 0.85),
+                  inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+    }
+    .hero__cta:active { transform: translateY(0); }
+    .hero__cta::after {
+      content: ''; position: absolute; inset: -5px; border-radius: 999px;
+      border: 2px solid rgba(74, 222, 128, 0.45);
+      animation: cta-halo 2.6s ease-out infinite;
+      pointer-events: none;
+    }
+    @media (min-width: 768px) {
+      .hero__cta { font-size: 1.1rem; padding: 0.95rem 2rem; }
+    }
+    @keyframes cta-halo {
+      0%   { opacity: 0.9; transform: scale(1); }
+      70%  { opacity: 0;   transform: scale(1.12); }
+      100% { opacity: 0; }
+    }
 
     .hero__tagline {
       margin: 0.9rem 0 0;
@@ -331,6 +391,74 @@
     }
     .phone-card:hover .phone-card__icon { background: var(--green-500); color: #fff; }
 
+    /* --------------------------------------------------- about / founders */
+    .about-section { padding-top: 2rem; padding-bottom: 4.5rem; }
+    .section-subtitle {
+      margin: 0.6rem 0 0; text-align: center;
+      font-size: 0.9rem; font-weight: 500; color: var(--slate-500);
+    }
+
+    .founders-grid {
+      display: grid; grid-template-columns: 1fr; gap: 1.25rem;
+      margin-top: 2rem;
+    }
+    @media (min-width: 900px) {
+      .founders-grid { grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+    }
+
+    .founder-card {
+      display: flex; flex-direction: column; height: 100%;
+      padding: 1.5rem; border-radius: 1.5rem; background: #fff;
+      outline: 1px solid var(--slate-200);
+      box-shadow: 0 14px 40px -22px rgba(25, 68, 112, 0.45);
+      transition: transform 0.3s ease, box-shadow 0.3s ease, outline-color 0.3s ease;
+    }
+    .founder-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 22px 48px -22px rgba(25, 68, 112, 0.55);
+      outline-color: rgba(34, 197, 94, 0.45);
+    }
+
+    .founder-card__head {
+      display: flex; align-items: center; gap: 0.9rem;
+      padding-bottom: 1rem; border-bottom: 1px solid var(--slate-200);
+    }
+    .founder-card__avatar {
+      display: grid; place-items: center; flex-shrink: 0;
+      width: 3.5rem; height: 3.5rem; border-radius: 50%;
+      background: linear-gradient(135deg, var(--brand-steel), var(--brand-navy));
+      color: #fff; font-size: 1.35rem; font-weight: 900;
+      outline: 2px solid rgba(34, 197, 94, 0.5); outline-offset: 2px;
+    }
+    .founder-card__name { margin: 0; font-size: 1.15rem; font-weight: 900; color: var(--brand-navy); }
+    .founder-card__role { margin: 0.15rem 0 0; font-size: 0.8rem; font-weight: 500; color: var(--slate-500); }
+
+    .founder-card__list {
+      list-style: none; margin: 1rem 0 0; padding: 0;
+      display: grid; gap: 0.65rem;
+    }
+    .founder-card__item {
+      display: flex; align-items: flex-start; gap: 0.6rem;
+      font-size: 0.9rem; font-weight: 500; line-height: 1.9; color: var(--slate-600);
+    }
+    .founder-card__check {
+      display: grid; place-items: center; flex-shrink: 0;
+      margin-top: 0.4rem; color: var(--green-600);
+    }
+
+    .founder-card__site {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+      margin-top: 1.35rem; padding: 0.65rem 1rem; border-radius: 0.75rem;
+      background: var(--green-50); color: var(--green-600);
+      outline: 1px solid rgba(34, 197, 94, 0.25);
+      font-size: 0.875rem; font-weight: 700;
+      transition: background-color 0.25s, color 0.25s, box-shadow 0.25s;
+    }
+    .founder-card__site:hover {
+      background: var(--green-500); color: #fff;
+      box-shadow: 0 10px 22px -10px rgba(34, 197, 94, 0.7);
+    }
+
     /* -------------------------------------------------------- footer */
     .footer-bar {
       height: 3px;
@@ -405,6 +533,20 @@
       "بینایی‌سنجی"
     ],
     "openingHours": "Mo-Fr 08:00-18:00",
+    "founder": [
+      {
+        "@type": "Person",
+        "name": "علیرضا امامزاده",
+        "url": "https://dremamzade.ir/",
+        "jobTitle": "متخصص طب کار، بنیان‌گذار"
+      },
+      {
+        "@type": "Person",
+        "name": "محمدرضا گنج دانش",
+        "url": "https://drganjedanesh.ir/",
+        "jobTitle": "متخصص طب کار، بنیان‌گذار"
+      }
+    ],
     "makesHouseCalls": false,
     "isAcceptingNewPatients": true,
     "potentialAction": [{
@@ -460,6 +602,8 @@
       const UserCheck      = makeIcon('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/>');
       const NavigationIcon = makeIcon('<polygon points="3 11 22 2 13 21 11 13 3 11"/>');
       const MapIcon        = makeIcon('<path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/>');
+      const Check          = makeIcon('<path d="M20 6 9 17l-5-5"/>');
+      const ExternalLink   = makeIcon('<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>');
 
       /* ---------------------------------------------------------- data */
       const SERVICES = [
@@ -477,6 +621,39 @@
       const PHONES = [
         { icon: Phone,      label: 'تلفن ثابت', number: '۰۲۱۵۶۲۳۴۱۶۵', tel: '+982156234165' },
         { icon: Smartphone, label: 'تلفن همراه', number: '۰۹۱۹۲۶۹۴۸۲۲', tel: '+989192694822' },
+      ];
+
+      const FOUNDERS = [
+        {
+          name: 'علیرضا امامزاده',
+          initial: 'ع',
+          role: 'متخصص طب کار، بنیان‌گذار',
+          site: 'https://dremamzade.ir/',
+          bullets: [
+            'رتبه ۳ کشوری و جزو ۱۰٪ برتر بورد تخصصی طب کار (۱۴۰۵)',
+            'مدال طلای انفرادی و تیمی المپیاد مدیریت نظام سلامت (۱۳۹۹)',
+            'فارغ‌التحصیل ممتاز و استعداد درخشان دانشگاه علوم پزشکی تهران',
+            'پزشکی عمومی (MPH‑MD) و تخصص طب کار از علوم پزشکی تهران',
+            'مدیرعامل استارت‌آپ دانش‌بنیان سیناپس (۱۴۰۳–۱۴۰۵)',
+            'بنیان‌گذار انجمن طب کار ایران (IOMI)',
+            'فعال حوزه استارتاپی و کسب‌وکار',
+          ],
+        },
+        {
+          name: 'محمدرضا گنج دانش',
+          initial: 'م',
+          role: 'متخصص طب کار، بنیان‌گذار',
+          site: 'https://drganjedanesh.ir/',
+          bullets: [
+            'مدال طلای المپیاد شیمی دانش‌آموزی',
+            'دو مدال طلای مدیریت و مسئول المپیاد مدیریت سلامت دانشگاه تهران',
+            'رئیس هیئت‌مدیره شرکت دانش‌بنیان سیناپس',
+            'فارغ‌التحصیل ممتاز و استعداد درخشان دانشگاه علوم پزشکی تهران و ایران',
+            'دارای بورد تخصصی معتبر طب کار ایران',
+            'بنیان‌گذار و دبیر انجمن طب کار ایران (IOMI)',
+            'مشاور استارتاپ‌ها و کسب‌وکارها',
+          ],
+        },
       ];
 
       const ADDRESS = 'تهران - شهرک صنعتی شمس آباد - بلوار بهارستان -بعد از دشتستان - بین انتظامات و آتش‌نشانی شماره ۲';
@@ -528,13 +705,54 @@
         </a>
       `;
 
+      const FounderCard = ({ name, initial, role, site, bullets, delay }) => html`
+        <${Reveal} delay=${delay} className="founder-card__wrap">
+          <article class="founder-card">
+            <div class="founder-card__head">
+              <span class="founder-card__avatar" aria-hidden="true">${initial}</span>
+              <div>
+                <h3 class="founder-card__name">${name}</h3>
+                <p class="founder-card__role">${role}</p>
+              </div>
+            </div>
+
+            <ul class="founder-card__list">
+              ${bullets.map((b) => html`
+                <li class="founder-card__item">
+                  <span class="founder-card__check"><${Check} size=${16} strokeWidth=${2.6} /></span>
+                  <span>${b}</span>
+                </li>
+              `)}
+            </ul>
+
+            <a class="founder-card__site" href=${site} target="_blank" rel="noopener noreferrer">
+              <${ExternalLink} size=${16} strokeWidth=${2.2} />
+              <span>معرفی بیشتر در وب‌سایت</span>
+            </a>
+          </article>
+        <//>
+      `;
+
       /* -------------------------------------------------------- app */
       function App() {
         return html`
           <div class="page">
 
+            <!-- ══════════════════ QUICK NAV ══════════════════ -->
+            <nav class="quicknav" aria-label="دسترسی سریع">
+              <div class="quicknav__inner">
+                <a class="quicknav__brand" href="#home">طب کار آسان</a>
+                <div class="quicknav__links">
+                  <a class="quicknav__link" href="#home">خانه</a>
+                  <a class="quicknav__link" href="#services">خدمات ما</a>
+                  <a class="quicknav__link" href="#contact">نشانی و تلفن</a>
+                  <a class="quicknav__link" href="#about">درباره ما</a>
+                </div>
+              </div>
+            </nav>
+
             <!-- ══════════════════ HERO ══════════════════ -->
-            <header class="hero">
+            <header class="hero" id="home">
               <div class="hero__decor" aria-hidden="true">
                 <div class="hero__glow hero__glow--1"></div>
                 <div class="hero__glow hero__glow--2"></div>
@@ -555,14 +773,17 @@
                 </div>
 
                 <h1 class="hero__title">طب کار آسان</h1>
-                <div class="hero__eyebrow">ASAN OCCUPATIONAL MEDICINE</div>
+                <a class="hero__cta" href="#contact">
+                  <${Phone} size=${18} strokeWidth=${2.4} />
+                  <span>نشانی و شماره</span>
+                </a>
                 <p class="hero__tagline">معاينات شغلی و بیماری‌های شغلی</p>
               </div>
             </header>
 
             <!-- ══════════════════ SERVICES ══════════════════ -->
             <main class="main">
-              <section class="section container">
+              <section class="section container" id="services">
                 <${Reveal}>
                   <h2 class="section-title">خدمات ما</h2>
                   <div class="section-divider"></div>
@@ -587,7 +808,7 @@
               </section>
 
               <!-- ══════════════════ CONTACT ══════════════════ -->
-              <section class="contact-section container container--narrow">
+              <section class="contact-section container container--narrow" id="contact">
                 <${Reveal}>
                   <div class="contact-card">
                     <div class="contact-card__row">
@@ -633,6 +854,29 @@
                     </div>
                   </div>
                 <//>
+              </section>
+
+              <!-- ══════════════════ ABOUT ══════════════════ -->
+              <section class="about-section container" id="about">
+                <${Reveal}>
+                  <h2 class="section-title">درباره ما</h2>
+                  <div class="section-divider"></div>
+                  <p class="section-subtitle">بنیان‌گذاران مطب طب کار آسان</p>
+                <//>
+
+                <div class="founders-grid">
+                  ${FOUNDERS.map((f, i) => html`
+                    <${FounderCard}
+                      key=${f.name}
+                      name=${f.name}
+                      initial=${f.initial}
+                      role=${f.role}
+                      site=${f.site}
+                      bullets=${f.bullets}
+                      delay=${i * 100}
+                    />
+                  `)}
+                </div>
               </section>
             </main>
 
