@@ -1,0 +1,7 @@
+# Keep binary assets intact (no CRLF conversion)
+*.woff2 binary
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.ico binary
+*.pdf binary
