@@ -138,6 +138,7 @@ def bot_token() -> str:
 # تشخیص خودکار پروکسی/VPN و اتصال
 # ----------------------------------------------------------------------
 _SOCKS_ACTIVE_URL = None
+_SOCKS_ORIG_SOCKET = None
 _OPENER = None
 _COMMON_PORTS = (10809, 10808, 7890, 7897, 2080, 8118, 3128, 8890)
 
@@ -162,19 +163,30 @@ def _proxy_candidates():
 
 def _socks_enable(url: str) -> None:
     """فعال‌سازی پروکسی SOCKS برای کل پروسه (نیازمند pysocks)"""
-    global _SOCKS_ACTIVE_URL
+    global _SOCKS_ACTIVE_URL, _SOCKS_ORIG_SOCKET
     if _SOCKS_ACTIVE_URL == url:
         return
     m = re.match(r"socks5h?://([^:/]+):(\d+)", url)
     if not m:
         raise ValueError(f"آدرس پروکسی نامعتبر: {url}")
     host, port = m.group(1), int(m.group(2))
+    if _SOCKS_ORIG_SOCKET is None:
+        _SOCKS_ORIG_SOCKET = _socket.socket
     _socks_mod.socks.setdefaultproxy(_socks_mod.socks.PROXY_TYPE_SOCKS5, host, port, rdns=True)
     _socket.socket = _socks_mod.socksocket
     _SOCKS_ACTIVE_URL = url
 
 
+def _socks_disable() -> None:
+    """بازگرداندن سوکت عادی — بعد از شکست پروکسی SOCKS لازم است"""
+    global _SOCKS_ACTIVE_URL
+    if _SOCKS_ORIG_SOCKET is not None:
+        _socket.socket = _SOCKS_ORIG_SOCKET
+    _SOCKS_ACTIVE_URL = None
+
+
 def _opener_for(proxy_url):
+    global _SOCKS_ORIG_SOCKET
     if proxy_url is None:
         return urllib.request.build_opener(urllib.request.ProxyHandler({}))
     if proxy_url.startswith("socks"):
@@ -215,6 +227,9 @@ def get_opener():
             print(f"اتصال از طریق پروکسی: {c}")
             _OPENER = opener
             return _OPENER
+        # پروکسی جواب نداد — سوکت عادی را برگردان تا پروسه مسموم نشود
+        if c.startswith("socks"):
+            _socks_disable()
     # هیچ مسیری موفق نبود — مستقیم برمی‌گردیم تا دوباره تلاش شود
     return direct
 
@@ -610,8 +625,16 @@ def build_html(inv: dict) -> str:
 
     # ردیف توضیحات مالی — فقط وقتی نمایش داده می‌شود که مقدار غیر صفر باشد
     # (اگر تخفیف/مالیات در پیام نیامده یا صفر است، کلمه نوشته نمی‌شود)
+    disc_text = ""
+    if inv["discount"]:
+        disc_text = fmt_amount(inv["discount"])
+        if total > 0:
+            pct = round((inv["discount"] / total) * 100, 1)
+            pct_str = f"{pct:g}".replace(".", "٫")
+            disc_text += f' ({fa_digits(pct_str)}٪)'
+
     disc_html = (
-        f'<span style="font-weight:600">تخفیف : </span>{fmt_amount(inv["discount"])}'
+        f'<span style="font-weight:600">تخفیف : </span>{disc_text}'
         '<span style="display:inline-block;width:14mm"></span>'
     ) if inv["discount"] else ""
     vat_html = (
@@ -968,8 +991,15 @@ def main():
             if old_pid:
                 h = ctypes.windll.kernel32.OpenProcess(0x1000, False, old_pid)  # PROCESS_QUERY_LIMITED_INFORMATION
                 if h:
-                    ctypes.windll.kernel32.CloseHandle(h)
-                    alive = True
+                    try:
+                        # فقط اگر واقعا پروسه پایتون باشد «زنده» است؛
+                        # PID بازیافت‌شده توسط برنامه دیگر نباید جلوی اجرا را بگیرد
+                        size = ctypes.c_ulong(1024)
+                        buf = ctypes.create_unicode_buffer(1024)
+                        if ctypes.windll.kernel32.QueryFullProcessImageNameW(h, 0, buf, ctypes.byref(size)):
+                            alive = os.path.basename(buf.value).lower().startswith("python")
+                    finally:
+                        ctypes.windll.kernel32.CloseHandle(h)
             if alive and old_pid != os.getpid():
                 print("ربات از قبل در حال اجراست (PID " + str(old_pid) + ") — این نمونه بسته شد.")
                 return
