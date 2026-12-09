@@ -418,6 +418,7 @@ def parse_invoice_text(raw: str) -> dict:
         "items": [],   # (name, desc, qty, unit_price)
         "slots": {},   # شماره ردیف → {"name","desc","qty","unit"}
         "discount": 0.0,
+        "discount_percent": 0.0,   # اگر تخفیف درصدی داده شود (مثل «تخفیف: ۱۰٪»)
         "vat": 0.0,
         "notes": [],   # توضیحات آزاد کاربر
     }
@@ -484,10 +485,20 @@ def parse_invoice_text(raw: str) -> dict:
                 slot["unit"] = parse_amount(value) or 0.0
             continue
 
-        if k_ns == "تخفیف" or k_ns.endswith("تخفیف"):
-            am = parse_amount(value)
-            if am is not None:
-                inv["discount"] = am
+        if "تخفیف" in k_ns:
+            v_norm = normalize_digits(value)
+            m_pct = re.search(r"(\d+(?:[.,٫]\d+)?)\s*(?:%|٪|درصد)", v_norm)
+            if m_pct:
+                # تخفیف درصدی — مبلغ خام در پایان و بعد از جمع ردیف‌ها حساب می‌شود
+                inv["discount_percent"] = float(m_pct.group(1).replace(",", ".").replace("٫", "."))
+            elif "درصد" in k_ns:
+                am = parse_amount(value)
+                if am is not None:
+                    inv["discount_percent"] = am
+            else:
+                am = parse_amount(value)
+                if am is not None:
+                    inv["discount"] = am
             continue
 
         if k_ns.startswith("مالیات") or "ارزش افزوده" in k_ns:
@@ -605,6 +616,11 @@ def parse_invoice_text(raw: str) -> dict:
         final_items.append((name, desc, qty, unit))
     inv["items"] = final_items
 
+    # تخفیف درصدی → محاسبه مبلغ خام روی جمع کل ردیف‌ها
+    if inv["discount_percent"]:
+        subtotal = sum(q * u for _, _, q, u in inv["items"])
+        inv["discount"] = float(round(subtotal * inv["discount_percent"] / 100.0))
+
     return inv
 
 
@@ -622,16 +638,26 @@ def build_html(inv: dict) -> str:
 
     total = sum(q * u for _, _, q, u in inv["items"])
     payable = total + inv["vat"] - inv["discount"]
+    pct = float(inv.get("discount_percent") or 0.0)
+
+    def money_cell(original: float, discounted: float) -> str:
+        """قیمت اصلی خط‌خورده + قیمت پس از تخفیف (فقط وقتی تخفیف درصدی است)"""
+        if not pct:
+            return fmt_amount(original)
+        return (
+            f'<div class="disc-old">{fmt_amount(original)}</div>'
+            f'<div style="font-weight:700">{fmt_amount(discounted)}</div>'
+        )
 
     # ردیف توضیحات مالی — فقط وقتی نمایش داده می‌شود که مقدار غیر صفر باشد
     # (اگر تخفیف/مالیات در پیام نیامده یا صفر است، کلمه نوشته نمی‌شود)
     disc_text = ""
     if inv["discount"]:
         disc_text = fmt_amount(inv["discount"])
-        if total > 0:
-            pct = round((inv["discount"] / total) * 100, 1)
-            pct_str = f"{pct:g}".replace(".", "٫")
-            disc_text += f' ({fa_digits(pct_str)}٪)'
+        shown_pct = pct if pct else (round((inv["discount"] / total) * 100, 1) if total > 0 else None)
+        if shown_pct:
+            pct_str = f"{shown_pct:g}".replace(".", "٫")
+            disc_text += f' (٪{fa_digits(pct_str)})'
 
     disc_html = (
         f'<span style="font-weight:600">تخفیف : </span>{disc_text}'
@@ -651,11 +677,19 @@ def build_html(inv: dict) -> str:
         f'<td class="name-td">{esc(name)}</td>'
         f'<td class="desc-td">{esc(desc)}</td>'
         f"<td>{fmt_amount(qty)}</td>"
-        f"<td>{fmt_amount(unit)}</td>"
-        f"<td>{fmt_amount(qty * unit)}</td>"
+        f"<td>{money_cell(unit, unit * (1 - pct / 100.0))}</td>"
+        f"<td>{money_cell(qty * unit, qty * unit * (1 - pct / 100.0))}</td>"
         f"</tr>"
         for name, desc, qty, unit in inv["items"]
     ) or '<tr><td colspan="5" style="text-align:center;color:#9ca3af">—</td></tr>'
+
+    disc_hint = (
+        f"<br><span style='font-weight:400;font-size:10.5px'>پس از ٪{fmt_amount(pct)} تخفیف</span>"
+        if pct else ""
+    )
+    unit_disc_hint = disc_hint
+    total_disc_hint = disc_hint
+    pct_cls = "compact" if pct else ""
 
     free_notes_html = ""
     if inv["notes"]:
@@ -729,6 +763,9 @@ def build_html(inv: dict) -> str:
   .klabel {{ font-weight: 600; }}
   table.items th {{ background: #f3f4f6; text-align: center; font-weight: 700; font-size: 13px; padding: 5px 6px; }}
   table.items td {{ text-align: center; }}
+  .items.compact td, .items.compact th {{ padding: 2px 6px; }}
+  .disc-old {{ font-size: 10px; color: #9ca3af; text-decoration: line-through; line-height: 1.25; }}
+  .items.compact .disc-old {{ font-size: 9.5px; line-height: 1.2; }}
   .name-td {{ text-align: right; font-weight: 600; }}
   .desc-td {{ text-align: right; }}
   .sum-label {{ font-weight: 700; text-align: center; }}
@@ -738,13 +775,17 @@ def build_html(inv: dict) -> str:
   .free-notes ul {{ margin: 0; padding: 0 12px 0 0; }}
   .free-notes li {{ margin: 1px 0; }}
   .signs {{ margin-top: 9mm; display: flex; }}
+  .signs.compact {{ margin-top: 1.5mm; font-size: 12.5px; }}
+  .top.compact {{ margin-bottom: 2.5mm; }}
+  .top.compact .title-box {{ padding: 3.5mm 4mm; }}
   .signs .s {{ width: 50%; font-weight: 600; font-size: 13px; }}
   .signs .s.l {{ text-align: left; padding-left: 15mm; }}
   .signs .s.r {{ text-align: right; padding-right: 15mm; }}
+  .no-split {{ page-break-inside: avoid; }}
 </style>
 </head>
-<body>
-  <div class="top">
+<body class="{pct_cls}">
+  <div class="top {pct_cls}">
     <div class="date">{date_html}{num_html}</div>
     <div class="title-box"><div class="title">{esc(inv['kind'])}</div></div>
     <div class="logo">{logo}</div>
@@ -769,14 +810,14 @@ def build_html(inv: dict) -> str:
   <table>
     <tr class="section-title"><td>مشخصات کالا یا خدمات</td></tr>
   </table>
-  <table class="items">
+  <table class="items {pct_cls}">
     <thead>
       <tr>
         <th style="width:34mm">نام کالا یا خدمات</th>
         <th>شرح</th>
         <th style="width:18mm">تعداد</th>
-        <th style="width:27mm">قیمت واحد</th>
-        <th style="width:27mm">جمع</th>
+        <th style="width:27mm">قیمت واحد{unit_disc_hint}</th>
+        <th style="width:27mm">جمع{total_disc_hint}</th>
       </tr>
     </thead>
     <tbody>
@@ -797,7 +838,7 @@ def build_html(inv: dict) -> str:
 
   {free_notes_html}
 
-  <div class="signs">
+  <div class="signs {pct_cls}">
     <div class="s r">مهر و امضای فروشنده : </div>
     <div class="s l">مهر و امضای خریدار : </div>
   </div>
@@ -890,7 +931,7 @@ HELP_TEXT = """🧾 ساخت پیش‌فاکتور و فاکتور فروش
 کالا ۲: معاینات ادواری (اختیاری - برای ردیف بیشتر شماره را اضافه کنید)
 تعداد ۲: ۱۰ (اختیاری)
 قیمت واحد ۲: ۵۰۰٬۰۰۰ (اختیاری)
-تخفیف: ۰ (اختیاری)
+تخفیف: ۰ (اختیاری — مبلغ یا درصد، مثل ۱۰٪ یا ۱۰ درصد)
 مالیات بر ارزش افزوده: ۰ (اختیاری)
 توضیح: متن توضیحات تکمیلی فاکتور (اختیاری)
 
