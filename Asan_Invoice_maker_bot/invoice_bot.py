@@ -763,9 +763,9 @@ def build_html(inv: dict) -> str:
   .klabel {{ font-weight: 600; }}
   table.items th {{ background: #f3f4f6; text-align: center; font-weight: 700; font-size: 13px; padding: 5px 6px; }}
   table.items td {{ text-align: center; }}
-  .items.compact td, .items.compact th {{ padding: 2px 6px; }}
-  .disc-old {{ font-size: 10px; color: #9ca3af; text-decoration: line-through; line-height: 1.25; }}
-  .items.compact .disc-old {{ font-size: 9.5px; line-height: 1.2; }}
+  .items.compact td, .items.compact th {{ padding: 1.5px 6px; }}
+  .disc-old {{ font-size: 12.5px; color: #9ca3af; text-decoration: line-through; line-height: 1.3; }}
+  .items.compact .disc-old {{ line-height: 1.2; }}
   .name-td {{ text-align: right; font-weight: 600; }}
   .desc-td {{ text-align: right; }}
   .sum-label {{ font-weight: 700; text-align: center; }}
