@@ -691,6 +691,28 @@ def build_html(inv: dict) -> str:
     total_disc_hint = disc_hint
     pct_cls = "compact" if pct else ""
 
+    # میانگین سرانه هر نفر: کل مبلغ ÷ بیشترین تعداد در ستون «تعداد»
+    n_heads = max((q for _, _, q, _ in inv["items"]), default=0)
+    per_head_html = ""
+    if inv["items"] and n_heads > 1:
+        per_head = total / n_heads
+        per_head_pay = payable / n_heads
+        if inv["discount"] or inv["vat"]:
+            second_label = "قابل پرداخت" if inv["vat"] else "با تخفیف"
+            figures = (
+                f"بدون تخفیف <b>{fmt_amount(per_head)}</b> تومان"
+                f'<span class="ph-sep">|</span>'
+                f"{second_label} <b>{fmt_amount(per_head_pay)}</b> تومان"
+            )
+        else:
+            figures = f"<b>{fmt_amount(per_head)}</b> تومان"
+        per_head_html = (
+            '<tr class="per-head"><td colspan="5">'
+            f'<span class="ph-label">میانگین سرانه هر نفر ({fmt_amount(n_heads)} نفر):</span> '
+            f"{figures}"
+            "</td></tr>"
+        )
+
     free_notes_html = ""
     if inv["notes"]:
         items = "".join(f"<li>{esc(n)}</li>" for n in inv["notes"])
@@ -771,6 +793,10 @@ def build_html(inv: dict) -> str:
   .sum-label {{ font-weight: 700; text-align: center; }}
   .sum-val {{ font-weight: 700; text-align: center; }}
   .pay-box td {{ text-align: center; font-weight: 700; font-size: 13.5px; background: #f9fafb; }}
+  .per-head td {{ background: #f9fafb; text-align: center; font-size: 12px; padding: 4px 6px; }}
+  .per-head b {{ font-size: 13px; }}
+  .ph-label {{ font-weight: 700; }}
+  .ph-sep {{ margin: 0 6mm; color: #9ca3af; }}
   .free-notes td {{ text-align: right; font-size: 12px; line-height: 1.9; }}
   .free-notes ul {{ margin: 0; padding: 0 12px 0 0; }}
   .free-notes li {{ margin: 1px 0; }}
@@ -822,6 +848,7 @@ def build_html(inv: dict) -> str:
     </thead>
     <tbody>
       {item_rows}
+      {per_head_html}
       <tr>
         <td class="sum-label" colspan="4">جمع {'پیش‌فاکتور' if 'پیش' in inv['kind'] else 'فاکتور'}</td>
         <td class="sum-val">{fmt_amount(total)}</td>
